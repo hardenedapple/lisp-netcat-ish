@@ -1,0 +1,58 @@
+Plan:
+    Have a loop that waits for input on either *standard-input* or the
+    socket connected to the irc server.
+
+    When it gets an input, it checks the functions in a list for that
+    input.
+
+    Each option in the list has a predicate and an action.
+    If the predicate matches, the action is taken.
+
+
+Notes:
+    Calling these functions on a socket (or stream connected to a socket) give
+    these results for the three cases
+                          No data       Data ready       Connection closed
+
+    (socket-receive         nil         letter                0 - byte
+     :dontwait, :peek                    1                     0
+     socket )                            #(0 0 0 0)            #(0 0 0 0)
+                                         0                     0
+
+    (listen stream)         nil          t                    nil
+
+    (sysread-may-block      t            nil                  nil
+     stream)
+
+
+Some thoughts on how the sb-sys:serve-event and add-fd-handle functions
+work ...
+    http://common-lisp.net/project/cmucl/doc/cmu-user/serve-event.html
+
+    Creating an event handler means whenever that event happens that
+    function is called (don't have to call sb-sys:serve-event)
+
+    Calling sb-sys:serve-event simply makes the current thread stop and
+    wait for an event to happen. I think it only returns when an event is
+    handled in the current thread, which is why slime was confusing me.
+
+    The event is called when select returns, which means if the socket
+    hasn't connected by the time the handler has been added, the handler is
+    called repeatedly.
+
+    The same thing means you have to remove the data from the fd when in
+    the handler, otherwise the handler is repeatedly called, and if the
+    socket on the other side is closed, you have to do something to stop
+    the event being called again (e.g. by removing the handler from the
+    fd).
+
+    As an aside, the file descriptor of the stream is the same file
+    descriptor as the socket, so there's no way to check if there's data on
+    the stream, but not the socket with the handler/select methods.
+
+
+Questions (off-topic)
+    Are there the same amount of bytes in the socket buffer as ready on the
+    ssl-stream?
+    I.e. is there a 1-1 mapping between amount of data when encrypted and
+    amount of data when unencrypted?

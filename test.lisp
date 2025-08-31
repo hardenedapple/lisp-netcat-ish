@@ -1,0 +1,1 @@
+(deftype connection () 'base-connection)

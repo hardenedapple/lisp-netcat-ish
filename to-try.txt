@@ -1,0 +1,25 @@
+In common lisp I want to try these things out
+
+--------------------------------------------------------------------------------
+New libraries I'm interested in.
+    Alexandria library.
+        Has many small, nice additions to the common lisp standard.
+    Fset.
+        Library to create sets
+    Closer-mop.
+        Standardised interface to the MOP across implementations.
+    Optima.
+        Pattern matching library (better than it sounds).
+
+
+--------------------------------------------------------------------------------
+Global declarations
+    I want to be able to say
+        "for this entire session, compile with debug settings ..."
+    at the start of the file, and run based on that.
+
+    Can just put a statement at the start of the file.
+    I think you have to use the declaim statement instead of the declare
+    statement, but I'm not sure, (and have to leave pretty soon - so won't
+    check right now)
+    (declaim ( ... ))
